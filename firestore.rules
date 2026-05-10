@@ -1,0 +1,21 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Un utilisateur peut lire et écrire dans son propre document utilisateur.
+    match /users/{userId} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+    }
+
+    // Un utilisateur peut gérer toutes les sous-collections dans son propre document
+    match /users/{userId}/{collection}/{docId} {
+      allow read, write, create, delete: if request.auth != null && request.auth.uid == userId;
+    }
+    
+    // RÈGLE DE VÉRIFICATION PUBLIQUE
+    // Autorise la lecture de n'importe quel document d'historique SI on connaît son ID.
+    match /{path=**}/history/{docId} {
+      allow read: if true;
+    }
+  }
+}
